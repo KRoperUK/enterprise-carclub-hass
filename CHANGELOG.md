@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/KRoperUK/enterprise-carclub-hass/compare/v0.2.0...v0.2.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* remove redundant dark icon brand images ([dc0c90f](https://github.com/KRoperUK/enterprise-carclub-hass/commit/dc0c90fcd88a7b4913cc55dce6ede59252b37a28))
+* remove redundant dark icon brand images identical to light variants ([9d3bf17](https://github.com/KRoperUK/enterprise-carclub-hass/commit/9d3bf17779f1394aa20727f409b77508a636f97c))
+
 ## [0.2.0](https://github.com/KRoperUK/enterprise-carclub-hass/compare/v0.1.0...v0.2.0) (2026-11-23)
 
 
