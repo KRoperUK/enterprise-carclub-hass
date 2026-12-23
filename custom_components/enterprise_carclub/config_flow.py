@@ -10,6 +10,7 @@ from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE, CONF_PASSWORD, CO
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
 from enterprise_carclub import AuthError, Client, ClientError
 
@@ -21,6 +22,9 @@ from .const import (
     DEFAULT_WINDOW_HOURS,
     DOMAIN,
 )
+
+# Masks the password in the UI instead of showing it in clear text.
+PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
 class EnterpriseCarClubConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -53,7 +57,7 @@ class EnterpriseCarClubConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema({vol.Required(CONF_USERNAME): str, vol.Required(CONF_PASSWORD): str}),
+            data_schema=vol.Schema({vol.Required(CONF_USERNAME): str, vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}),
             errors=errors,
         )
 
@@ -83,7 +87,7 @@ class EnterpriseCarClubConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="reauth",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}),
             description_placeholders={"username": entry.data[CONF_USERNAME]},
             errors=errors,
         )

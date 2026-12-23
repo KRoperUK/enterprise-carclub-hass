@@ -15,14 +15,15 @@ def _coordinator_with(data: Any) -> MagicMock:
 
 
 async def test_diagnostics_redacts_credentials_and_tokens(hass, mock_config_entry) -> None:
-    """Passwords and tokens never appear in diagnostics output."""
+    """Passwords, tokens and personal data never appear in diagnostics output."""
     from custom_components.enterprise_carclub import diagnostics as diagnostics_module
 
     mock_config_entry.add_to_hass(hass)
     payload = {
-        "reservations": [],
+        "reservations": [{"vehicle_details": {"plate": "FL26 PKZ", "year": 2026}}],
         "messages": [],
         "vehicles": [],
+        "search_params": {"latitude": 51.501, "longitude": -0.142},
         "authorization_token": "tok-should-not-appear",
     }
     with patch(COORDINATOR_UPDATE, new=AsyncMock(return_value=payload)):
@@ -31,10 +32,11 @@ async def test_diagnostics_redacts_credentials_and_tokens(hass, mock_config_entr
 
     result = await diagnostics_module.async_get_config_entry_diagnostics(hass, mock_config_entry)
     dumped = str(result)
-    assert "tok-should-not-appear" not in dumped
-    assert "secret" not in dumped
-    assert result["entry"]["username"] == "10379619"
-    assert result["data"]["reservations"] == []
+    for leaked in ("tok-should-not-appear", "secret", "10379619", "FL26 PKZ", "51.501", "-0.142"):
+        assert leaked not in dumped
+    assert result["entry"]["username"] == "**REDACTED**"
+    assert result["entry"]["title"] == "**REDACTED**"
+    assert result["data"]["reservations"][0]["vehicle_details"] == {"plate": "**REDACTED**", "year": 2026}
 
 
 def test_redact_handles_scalars_and_lists() -> None:
