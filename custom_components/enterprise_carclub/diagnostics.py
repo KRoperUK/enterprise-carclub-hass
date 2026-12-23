@@ -5,10 +5,23 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
-TO_REDACT = {"password", "token", "authorization_token", "login_token"}
+# Credentials, tokens and personal data: the member ID (username, and the entry title built
+# from it), the home search coordinates and vehicle licence plates.
+TO_REDACT = {
+    CONF_PASSWORD,
+    "token",
+    "authorization_token",
+    "login_token",
+    CONF_USERNAME,
+    "title",
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    "plate",
+}
 
 
 def _redacted(value: Any) -> Any:
@@ -20,7 +33,7 @@ def _redacted(value: Any) -> Any:
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
-    """Return diagnostics for a config entry (credentials redacted)."""
+    """Return diagnostics for a config entry (credentials and personal data redacted)."""
     coordinator = entry.runtime_data
     data = getattr(coordinator, "data", None)
     devices: list[dict[str, Any]] = []
@@ -34,11 +47,13 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             }
         )
     return {
-        "entry": {
-            "title": entry.title,
-            "username": entry.data.get("username"),
-            "options": dict(entry.options),
-        },
+        "entry": _redacted(
+            {
+                "title": entry.title,
+                CONF_USERNAME: entry.data.get(CONF_USERNAME),
+                "options": dict(entry.options),
+            }
+        ),
         "data": _redacted(data),
         "devices": devices,
     }

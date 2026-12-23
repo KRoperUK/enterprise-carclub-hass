@@ -33,7 +33,7 @@ and [sungrow-hass](https://github.com/KRoperUK/sungrow-hass)).
    *Integration*).
 2. Install **Enterprise Car Club**, restart Home Assistant.
 3. Settings → Devices & Services → Add Integration → Enterprise Car Club,
-   enter host (default: the EHI cloud) and credentials.
+   enter your Enterprise Car Club member ID and password.
 
 See [docs/installation.md](docs/installation.md).
 
