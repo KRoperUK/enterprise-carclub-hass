@@ -1,4 +1,8 @@
 pytest-homeassistant-custom-component
+# Match Home Assistant's package_constraints.txt: habluetooth 10 removed recover_adapter,
+# which the HA test plugin patches, so every test errors at setup without these pins.
+habluetooth==7.1.2
+bleak==3.0.2
 pytest-cov
 pytest-asyncio
 ruff==0.17.6
